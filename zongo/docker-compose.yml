@@ -48,7 +48,7 @@ services:
     labels:
       - 'traefik.enable=true'
       - 'traefik.docker.network=coolify'
-      - 'traefik.http.routers.zongo-api.rule=Host(`${API_HOSTNAME}`)'
+      - 'traefik.http.routers.zongo-api.rule=Host(`${API_HOSTNAME:?API_HOSTNAME is required}`)'
       - 'traefik.http.routers.zongo-api.entrypoints=https'
       - 'traefik.http.routers.zongo-api.tls=true'
       - 'traefik.http.services.zongo-api.loadbalancer.server.port=3000'
@@ -103,7 +103,7 @@ services:
     labels:
       - 'traefik.enable=true'
       - 'traefik.docker.network=coolify'
-      - 'traefik.http.routers.zongo-admin.rule=Host(`${ADMIN_HOSTNAME}`)'
+      - 'traefik.http.routers.zongo-admin.rule=Host(`${ADMIN_HOSTNAME:?ADMIN_HOSTNAME is required}`)'
       - 'traefik.http.routers.zongo-admin.entrypoints=https'
       - 'traefik.http.routers.zongo-admin.tls=true'
       - 'traefik.http.services.zongo-admin.loadbalancer.server.port=3002'
@@ -129,7 +129,7 @@ services:
     labels:
       - 'traefik.enable=${ADMIN_PANEL_ENABLED:-true}'
       - 'traefik.docker.network=coolify'
-      - 'traefik.http.routers.zongo-admin-panel.rule=Host(`${ADMIN_HOSTNAME}`) && PathPrefix(`/backoffice`)'
+      - 'traefik.http.routers.zongo-admin-panel.rule=Host(`${ADMIN_HOSTNAME:?ADMIN_HOSTNAME is required}`) && PathPrefix(`/backoffice`)'
       - 'traefik.http.routers.zongo-admin-panel.entrypoints=https'
       - 'traefik.http.routers.zongo-admin-panel.tls=true'
       - 'traefik.http.routers.zongo-admin-panel.priority=100'

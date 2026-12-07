@@ -51,6 +51,22 @@ and Redis are loopback-bound for local tooling only on ports `15432` and
 `16379` by default; override `POSTGRES_HOST_PORT` or `REDIS_HOST_PORT` if
 needed.
 
+To use the published backend image for the current `develop` or `main`
+commit, run these commands from `zongo` after creating `.env.local` above:
+
+```sh
+export ZONGO_BACKEND_IMAGE="ghcr.io/mutabpato/zongo:sha-$(git rev-parse HEAD)"
+docker pull "$ZONGO_BACKEND_IMAGE"
+docker compose --env-file .env.local -f docker-compose.local.yml build admin-panel
+docker compose --env-file .env.local -f docker-compose.local.yml up -d --no-build --wait --wait-timeout 300
+```
+
+The published image runs the migration, API, worker, and AdminJS processes.
+The admin panel has a separate Dockerfile and is built from the checkout. If
+port `3000` is occupied, set `API_HOST_PORT` to a free port before starting
+Compose. Check `/health/ready` on the selected API port and on Admin port
+`3002`, and open `http://127.0.0.1:4173/backoffice/` to check the local panel.
+
 Stop local services with:
 
 ```sh

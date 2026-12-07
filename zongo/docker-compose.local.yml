@@ -12,7 +12,7 @@ x-local-app: &local-app
   build:
     context: .
     dockerfile: infra/docker/Dockerfile
-  image: zongo:local
+  image: ${ZONGO_BACKEND_IMAGE:-zongo:local}
   restart: unless-stopped
   environment: *local-environment
 
@@ -80,10 +80,15 @@ services:
       <<: *local-environment
       PORT: '3000'
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:${API_HOST_PORT:-3000}:3000'
     depends_on:
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3000/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   worker:
     <<: *local-app
@@ -96,6 +101,11 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3001/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   admin:
     <<: *local-app
@@ -131,6 +141,11 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:3002/health/ready']
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
   admin-panel:
     build:
@@ -140,9 +155,14 @@ services:
     restart: unless-stopped
     depends_on:
       admin:
-        condition: service_started
+        condition: service_healthy
     ports:
       - '127.0.0.1:4173:8080'
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:8080/backoffice/']
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
 volumes:
   postgres-local-data:
